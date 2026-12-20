@@ -21,3 +21,8 @@ npx playwright show-report
 npx artillery run load-test.yml
 npx artillery run load-test-stress.yml
 ```
+
+
+
+
+
