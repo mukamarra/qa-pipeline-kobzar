@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Dashboard — ПЗ 13–20 (Кобзар Назар, ІПЗ-4.03)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f4f6f9; color: #1f2937; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header { background: #1e293b; color: #fff; padding: 18px 24px; border-radius: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    .controls { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+    .controls h3 { margin: 0 0 10px; font-size: 15px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 11px; color: #475569; margin-bottom: 3px; font-weight: 600; }
+    .field input { width: 100%; padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; }
+    .btn-row { margin-top: 12px; display: flex; gap: 10px; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #475569; color: #fff; }
+    .show-btn { background: #334155; color: #fff; font-size: 12px; padding: 6px 12px; display: none; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .chart-box { position: relative; height: 270px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; text-align: center; }
+    .kpi .val { font-size: 20px; font-weight: 700; color: #0f172a; }
+    .kpi .lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .kpi.ok .val { color: #16a34a; }
+    .kpi.err .val { color: #dc2626; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Фінальний QA-дашборд: CI/CD, UI, REST API та Навантажувальне тестування</h1>
+      <p>Проєкт ПЗ 13–20 | Виконавець: Кобзар Назар Броніславович (ІПЗ-4.03) | AcademyBugs + Swagger Petstore</p>
+    </div>
+    <button id="toggleEditBtn" class="show-btn" onclick="toggleControls(true)">Редагувати дані</button>
+  </header>
+
+  <section id="controlsPanel" class="controls">
+    <h3>Введіть фактичні метрики з консолі Artillery (Summary report), оновіть графіки та сховайте цю панель перед скріншотом:</h3>
+    <div class="form-grid">
+      <div class="field"><label>Warm-up min (ms)</label><input id="w_min" type="number" step="0.1" value="130"></div>
+      <div class="field"><label>Warm-up median (ms)</label><input id="w_med" type="number" step="0.1" value="138.4"></div>
+      <div class="field"><label>Warm-up mean (ms)</label><input id="w_mean" type="number" step="0.1" value="144.8"></div>
+      <div class="field"><label>Warm-up p95 (ms)</label><input id="w_p95" type="number" step="0.1" value="156"></div>
+      <div class="field"><label>Warm-up max (ms)</label><input id="w_max" type="number" step="0.1" value="344"></div>
+
+      <div class="field"><label>Stress min (ms)</label><input id="s_min" type="number" step="0.1" value="103"></div>
+      <div class="field"><label>Stress median (ms)</label><input id="s_med" type="number" step="0.1" value="278.7"></div>
+      <div class="field"><label>Stress mean (ms)</label><input id="s_mean" type="number" step="0.1" value="310.6"></div>
+      <div class="field"><label>Stress p95 (ms)</label><input id="s_p95" type="number" step="0.1" value="424.2"></div>
+      <div class="field"><label>Stress max (ms)</label><input id="s_max" type="number" step="0.1" value="1903"></div>
+
+      <div class="field"><label>Stress HTTP 200 (шт.)</label><input id="s_ok" type="number" value="941"></div>
+      <div class="field"><label>Stress ETIMEDOUT / Fail</label><input id="s_err" type="number" value="59"></div>
+      <div class="field"><label>Stress фактичний RPS</label><input id="s_rps" type="number" step="0.1" value="38"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="renderCharts()">Оновити графіки</button>
+      <button class="btn-secondary" onclick="toggleControls(false)">Сховати панель для скріншота</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- Віджет 1 -->
+    <div class="card">
+      <h2>Віджет 1. Статус автотестів Playwright (GitHub Actions)</h2>
+      <div class="chart-box"><canvas id="chartAuto"></canvas></div>
+    </div>
+
+    <!-- Віджет 2 -->
+    <div class="card">
+      <h2>Віджет 2. Виявлені дефекти за критичністю (UI vs API/Load)</h2>
+      <div class="chart-box"><canvas id="chartBugs"></canvas></div>
+    </div>
+
+    <!-- Віджет 3 -->
+    <div class="card">
+      <h2>Віджет 3. Деградація часу відгуку API (5 RPS vs 50 RPS, SLA = 500 мс)</h2>
+      <div class="chart-box"><canvas id="chartPerf"></canvas></div>
+    </div>
+
+    <!-- Віджет 4 -->
+    <div class="card">
+      <h2>Віджет 4. Надійність сервера під стресом (50 RPS / 1000 запитів)</h2>
+      <div class="kpi-row">
+        <div class="kpi ok"><div class="val" id="kpiOk">94.1%</div><div class="lbl">HTTP 200 OK</div></div>
+        <div class="kpi err"><div class="val" id="kpiErr">5.9%</div><div class="lbl">ETIMEDOUT / Помилки</div></div>
+        <div class="kpi"><div class="val" id="kpiRps">38 / с</div><div class="lbl">Фактичний RPS</div></div>
+      </div>
+      <div class="chart-box" style="height: 200px;"><canvas id="chartRel"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let charts = {};
+
+  function toggleControls(show) {
+    document.getElementById('controlsPanel').style.display = show ? 'block' : 'none';
+    document.getElementById('toggleEditBtn').style.display = show ? 'none' : 'inline-block';
+  }
+
+  function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+  function renderCharts() {
+    Object.values(charts).forEach(c => c.destroy());
+
+    // Віджет 1: Playwright Status (Donut)
+    charts.auto = new Chart(document.getElementById('chartAuto'), {
+      type: 'doughnut',
+      data: {
+        labels: ['UI Passed (4)', 'API Passed (4)', 'Failed (0)', 'Skipped (0)'],
+        datasets: [{
+          data: [4, 4, 0, 0],
+          backgroundColor: ['#16a34a', '#2563eb', '#dc2626', '#94a3b8'],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          title: { display: true, text: 'Усього: 8 / 8 Passed (100 % успішності у Chromium)' }
+        }
+      }
+    });
+
+    // Віджет 2: Defects by Severity (Grouped Bar)
+    charts.bugs = new Chart(document.getElementById('chartBugs'), {
+      type: 'bar',
+      data: {
+        labels: ['Critical', 'Major', 'Minor'],
+        datasets: [
+          { label: 'Frontend UI (AcademyBugs)', data: [1, 2, 1], backgroundColor: '#3b82f6' },
+          { label: 'Backend API & Load (Petstore)', data: [0, 2, 0], backgroundColor: '#f97316' }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+
+    // Віджет 3: Latency Degradation + SLA 500ms line
+    const warm = [num('w_min'), num('w_med'), num('w_mean'), num('w_p95'), num('w_max')];
+    const stress = [num('s_min'), num('s_med'), num('s_mean'), num('s_p95'), num('s_max')];
+    charts.perf = new Chart(document.getElementById('chartPerf'), {
+      type: 'bar',
+      data: {
+        labels: ['min', 'median', 'mean', 'p95', 'max'],
+        datasets: [
+          {
+            label: 'Warm-up (5 RPS)',
+            data: warm,
+            backgroundColor: ['#60a5fa', '#60a5fa', '#60a5fa', '#3b82f6', '#3b82f6']
+          },
+          {
+            label: 'Stress (50 RPS)',
+            data: stress,
+            backgroundColor: ['#94a3b8', '#94a3b8', '#94a3b8', '#f97316', '#dc2626']
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, title: { display: true, text: 'Час відгуку (мс)' } } },
+        plugins: {
+          legend: { position: 'bottom' },
+          annotation: {
+            annotations: {
+              slaLine: {
+                type: 'line',
+                yMin: 500,
+                yMax: 500,
+                borderColor: '#b91c1c',
+                borderWidth: 2,
+                borderDash: [6, 4],
+                label: { display: true, content: 'Поріг SLA = 500 мс', position: 'start', backgroundColor: '#b91c1c', color: '#fff', font: { size: 11 } }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // Віджет 4: Reliability under stress
+    const ok = num('s_ok');
+    const err = num('s_err');
+    const total = ok + err || 1;
+    document.getElementById('kpiOk').textContent = ((ok / total) * 100).toFixed(1) + '%';
+    document.getElementById('kpiErr').textContent = ((err / total) * 100).toFixed(1) + '%';
+    document.getElementById('kpiRps').textContent = num('s_rps') + ' / с';
+
+    charts.rel = new Chart(document.getElementById('chartRel'), {
+      type: 'pie',
+      data: {
+        labels: [`HTTP 200 OK (${ok})`, `ETIMEDOUT / Помилки (${err})`],
+        datasets: [{
+          data: [ok, err],
+          backgroundColor: ['#22c55e', '#ef4444'],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'right' } }
+      }
+    });
+  }
+
+  renderCharts();
+</script>
+</body>
+</html>

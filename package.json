@@ -1,0 +1,20 @@
+{
+  "name": "qa-pipeline-kobzar",
+  "version": "1.0.0",
+  "description": "Комплексний QA-конвеєр (ПЗ 13-20): Playwright UI + API, Artillery Load Testing, GitHub Actions CI/CD",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:ui": "npx playwright test tests/ui_cart.spec.js tests/ui_catalog.spec.js",
+    "test:api": "npx playwright test tests/api_pet.spec.js tests/api_store.spec.js",
+    "report": "npx playwright show-report",
+    "load:warmup": "npx artillery run load-test.yml",
+    "load:stress": "npx artillery run load-test-stress.yml",
+    "load:stress:report": "npx artillery run --output report.json load-test-stress.yml && npx artillery report report.json"
+  },
+  "author": "Кобзар Назар Броніславович (ІПЗ-4.03)",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "artillery": "^2.0.21"
+  }
+}
